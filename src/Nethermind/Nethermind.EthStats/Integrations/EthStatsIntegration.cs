@@ -168,7 +168,7 @@ namespace Nethermind.EthStats.Integrations
 
             if (_logger.IsDebug) _logger.Debug("ETH Stats sending 'block', 'pending' messages...");
             _lastBlockProcessedTimestamp = timestamp;
-            SendBlockAsync(block);
+            SendBlockAsync(block, e.ProcessingTime);
         }
 
         public void Dispose()
@@ -193,7 +193,7 @@ namespace Nethermind.EthStats.Integrations
                 _contact, _canUpdateHistory)));
 
         // ReSharper disable once UnusedMethodReturnValue.Local
-        private Task SendBlockAsync(Block block)
+        private Task SendBlockAsync(Block block, ulong processingTime = 0)
             => _sender.SendAsync(_websocketClient!, new BlockMessage(
                 new Messages.Models.Block(
                     block.Number,
@@ -208,7 +208,8 @@ namespace Nethermind.EthStats.Integrations
                     block.Transactions.Select(static t => new Transaction((t.Hash ?? Keccak.Zero).ToString())),
                     (block.TxRoot ?? Keccak.Zero).ToString(),
                     (block.StateRoot ?? Keccak.Zero).ToString(),
-                    block.Uncles.Select(static _ => new Uncle()))));
+                    block.Uncles.Select(static _ => new Uncle()),
+                    processingTime)));
 
         // ReSharper disable once UnusedMethodReturnValue.Local
         private Task SendPendingAsync(int pending)
