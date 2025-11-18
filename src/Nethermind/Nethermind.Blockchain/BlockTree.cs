@@ -958,7 +958,7 @@ namespace Nethermind.Blockchain
             }
         }
 
-        public void UpdateMainChain(IReadOnlyList<Block> blocks, bool wereProcessed, bool forceUpdateHeadBlock = false)
+        public void UpdateMainChain(IReadOnlyList<Block> blocks, bool wereProcessed, bool forceUpdateHeadBlock = false, ulong processingTimeNs = 0)
         {
             if (blocks.Count == 0)
             {
@@ -1023,7 +1023,8 @@ namespace Nethermind.Blockchain
                 bool lastProcessedBlock = i == blocks.Count - 1;
 
                 // Where head is set if wereProcessed is true
-                MoveToMain(blocks[i], batch, wereProcessed, forceUpdateHeadBlock && lastProcessedBlock);
+                // Pass processing time only for the last block (the new head)
+                MoveToMain(blocks[i], batch, wereProcessed, forceUpdateHeadBlock && lastProcessedBlock, lastProcessedBlock ? processingTimeNs : 0);
             }
 
             TryUpdateSyncPivot();
@@ -1149,7 +1150,7 @@ namespace Nethermind.Blockchain
         /// <param name="forceUpdateHeadBlock">Force updating <see cref="Head"/> to this block, even when <see cref="Block.TotalDifficulty"/> is not higher than previous head.</param>
         /// <exception cref="InvalidOperationException">Invalid block</exception>
         [Todo(Improve.MissingFunctionality, "Recalculate bloom storage on reorg.")]
-        private void MoveToMain(Block block, BatchWrite batch, bool wasProcessed, bool forceUpdateHeadBlock)
+        private void MoveToMain(Block block, BatchWrite batch, bool wasProcessed, bool forceUpdateHeadBlock, ulong processingTimeNs = 0)
         {
             if (Logger.IsTrace) Logger.Trace($"Moving {block.ToString(Block.Format.Short)} to main");
             if (block.Hash is null)
@@ -1195,7 +1196,7 @@ namespace Nethermind.Blockchain
 
                 if (wasProcessed)
                 {
-                    UpdateHeadBlock(block);
+                    UpdateHeadBlock(block, processingTimeNs);
                 }
             }
 
@@ -1298,7 +1299,7 @@ namespace Nethermind.Blockchain
             }
         }
 
-        private void UpdateHeadBlock(Block block)
+        private void UpdateHeadBlock(Block block, ulong processingTimeNs = 0)
         {
             if (block.Hash is null)
             {
@@ -1312,7 +1313,7 @@ namespace Nethermind.Blockchain
 
             Head = block;
             _blockInfoDb.Set(HeadAddressInDb, block.Hash.Bytes);
-            NewHeadBlock?.Invoke(this, new BlockEventArgs(block));
+            NewHeadBlock?.Invoke(this, new BlockEventArgs(block, processingTimeNs));
         }
 
         private ChainLevelInfo UpdateOrCreateLevel(long number, BlockInfo blockInfo, bool setAsMain = false)

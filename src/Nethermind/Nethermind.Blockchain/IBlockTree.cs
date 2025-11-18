@@ -141,7 +141,8 @@ namespace Nethermind.Blockchain
         /// <param name="blocks">Blocks that will now be at the top of the chain</param>
         /// <param name="wereProcessed"></param>
         /// <param name="forceHeadBlock">Force updating <seealso cref="IBlockFinder.Head"/> block regardless of <see cref="Block.TotalDifficulty"/></param>
-        void UpdateMainChain(IReadOnlyList<Block> blocks, bool wereProcessed, bool forceHeadBlock = false);
+        /// <param name="processingTimeNs">Time taken to process the blocks in nanoseconds</param>
+        void UpdateMainChain(IReadOnlyList<Block> blocks, bool wereProcessed, bool forceHeadBlock = false, ulong processingTimeNs = 0);
 
         void MarkChainAsProcessed(IReadOnlyList<Block> blocks);
 

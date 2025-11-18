@@ -89,8 +89,8 @@ public class BlockTreeOverlay : IBlockTree
 
     public bool WasProcessed(long number, Hash256 blockHash) => _overlayTree.WasProcessed(number, blockHash) || _baseTree.WasProcessed(number, blockHash);
 
-    public void UpdateMainChain(IReadOnlyList<Block> blocks, bool wereProcessed, bool forceHeadBlock = false) =>
-        _overlayTree.UpdateMainChain(blocks, wereProcessed, forceHeadBlock);
+    public void UpdateMainChain(IReadOnlyList<Block> blocks, bool wereProcessed, bool forceHeadBlock = false, ulong processingTimeNs = 0) =>
+        _overlayTree.UpdateMainChain(blocks, wereProcessed, forceHeadBlock, processingTimeNs);
 
     public void MarkChainAsProcessed(IReadOnlyList<Block> blocks) => _overlayTree.MarkChainAsProcessed(blocks);
 

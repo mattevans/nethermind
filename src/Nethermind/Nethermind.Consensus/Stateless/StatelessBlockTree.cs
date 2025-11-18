@@ -125,7 +125,7 @@ public class StatelessBlockTree(IReadOnlyCollection<BlockHeader> headers) : IBlo
     public bool WasProcessed(long number, Hash256 blockHash)
         => throw new NotSupportedException();
 
-    public void UpdateMainChain(IReadOnlyList<Block> blocks, bool wereProcessed, bool forceHeadBlock = false)
+    public void UpdateMainChain(IReadOnlyList<Block> blocks, bool wereProcessed, bool forceHeadBlock = false, ulong processingTimeNs = 0)
         => throw new NotSupportedException();
 
     public void MarkChainAsProcessed(IReadOnlyList<Block> blocks)

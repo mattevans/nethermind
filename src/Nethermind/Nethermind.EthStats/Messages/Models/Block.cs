@@ -20,10 +20,11 @@ namespace Nethermind.EthStats.Messages.Models
         public string TransactionsRoot { get; }
         public string StateRoot { get; }
         public IEnumerable<Uncle> Uncles { get; }
+        public ulong ProcessingTime { get; }
 
         public Block(long number, string hash, string parentHash, long timestamp, string miner, long gasUsed,
             long gasLimit, string difficulty, string totalDifficulty, IEnumerable<Transaction> transactions,
-            string transactionsRoot, string stateRoot, IEnumerable<Uncle> uncles)
+            string transactionsRoot, string stateRoot, IEnumerable<Uncle> uncles, ulong processingTime = 0)
         {
             Number = number;
             Hash = hash;
@@ -38,6 +39,7 @@ namespace Nethermind.EthStats.Messages.Models
             TransactionsRoot = transactionsRoot;
             StateRoot = stateRoot;
             Uncles = uncles;
+            ProcessingTime = processingTime;
         }
     }
 
